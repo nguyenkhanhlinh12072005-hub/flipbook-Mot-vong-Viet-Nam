@@ -1,0 +1,792 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Một vòng Việt Nam - Flipbook</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.js"></script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            margin: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            min-height: 100dvh;
+
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+
+            gap: 18px;
+            padding: 12px;
+
+            background: #171717;
+            color: white;
+            font-family: Arial, sans-serif;
+
+            overflow: hidden;
+        }
+
+        /* KHUNG SÁCH */
+        #book-area {
+            width: min(94vw, calc((100dvh - 100px) * 16 / 9));
+            aspect-ratio: 16 / 9;
+            max-height: calc(100dvh - 100px);
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            position: relative;
+            flex-shrink: 0;
+        }
+
+        #book {
+            width: 100%;
+            height: 100%;
+            margin: 0 auto;
+        }
+
+        /* TRANG SÁCH */
+        .page {
+            width: 100%;
+            height: 100%;
+            background: white;
+            overflow: hidden;
+        }
+
+        .page-content {
+            width: 100%;
+            height: 100%;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            background: white;
+            overflow: hidden;
+        }
+
+        .page-content img {
+            display: block;
+            width: 100%;
+            height: 100%;
+
+            object-fit: contain;
+
+            user-select: none;
+            -webkit-user-drag: none;
+            pointer-events: none;
+        }
+
+        #background-music {
+            display: none;
+        }
+
+        /* CLICK HERE GÓC TRÊN BÊN PHẢI */
+        #intro-screen {
+            position: fixed;
+            bottom: 28px;
+            right: 37%;
+            z-index: 9999;
+
+            cursor: pointer;
+
+            font-family: Maglite, Aghita;
+            font-size: 18px;
+            font-weight: bold;
+            letter-spacing: 0.5px;
+            color: rgb(255, 255, 255);
+
+            user-select: none;
+        }
+
+        #intro-screen span {
+            animation: clickPulse 1.5s infinite;
+        }
+
+        #intro-screen:hover {
+            color: #cccccc;
+        }
+
+        @keyframes clickPulse {
+            0%, 100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.45;
+            }
+        }
+
+        /* TRANG 8 - VIDEO ĐÈ LÊN ẢNH ÔNG LÃO */
+        .page-content.page-8 {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .page-content.page-8 .video-ong-lao {
+            position: absolute;
+
+            left: 19.3%;
+            top: 23.5%;
+            transform: translateX(-50%);
+
+            width: 23.6%;
+            height: 62.8%;
+
+            object-fit: cover;
+            border-radius: 9%;
+
+            z-index: 10;
+            display: block;
+            pointer-events: none;
+        }
+
+        .page-content.page-4 {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .page-content.page-4 .video-ninh-binh {
+            position: absolute;
+
+            right: 12.3%;
+            top: 23.5%;
+            transform: translateX(-50%);
+
+            width: 23.6%;
+            height: 62.8%;
+
+            object-fit: cover;
+            border-radius: 9%;
+
+            z-index: 10;
+            display: block;
+            pointer-events: none;
+        }
+
+        .page-content.page-10 {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .page-content.page-10 .video-can-tho {
+            position: absolute;
+
+            right: 0%;
+            top: 13.5%;
+            transform: translateX(-50%) scaleX(1.75);
+
+            width: 50%;
+            height: 55.2%;
+
+            object-fit: cover;
+
+            z-index: 10;
+            display: block;
+            pointer-events: none;
+        }
+
+        /* Ảnh nd nằm trên video */
+        .page-content.page-10 .anh-overlay {
+            position: absolute;
+            width: 50%;
+            height: auto;
+            top: 27%;
+            right: 0%;
+            transform: translateX(-50%) scale(1);
+            object-fit: cover;
+            z-index: 10;
+            display: block;
+            pointer-events: none;
+        }
+
+        #page-number {
+            min-width: 105px;
+            text-align: center;
+            font-size: 14px;
+            color: #eee;
+            white-space: nowrap;
+        }
+
+        /* TABLET */
+        @media (max-width: 900px) {
+            body {
+                gap: 12px;
+                padding: 10px;
+            }
+
+            #book-area {
+                width: min(96vw, calc((100dvh - 85px) * 16 / 9));
+                max-height: calc(100dvh - 85px);
+            }
+        }
+
+        /* ĐIỆN THOẠI */
+        @media (max-width: 600px) {
+            body {
+                width: 100%;
+                min-height: 100vh;
+                min-height: 100dvh;
+
+                gap: 10px;
+                padding: 8px;
+            }
+
+            #book-area {
+                width: min(98vw, calc((100dvh - 80px) * 16 / 9));
+                aspect-ratio: 16 / 9;
+                height: auto;
+                max-height: calc(100dvh - 80px);
+                flex-shrink: 0;
+            }
+
+            #book {
+                width: 100%;
+                height: 100%;
+            }
+
+            #page-number {
+                min-width: 85px;
+                font-size: 12px;
+            }
+        }
+
+        /* ĐIỆN THOẠI NHỎ */
+        @media (max-width: 380px) {
+            body {
+                padding: 5px;
+                gap: 8px;
+            }
+
+            #page-number {
+                min-width: 75px;
+                font-size: 11px;
+            }
+        }
+
+        /* ĐIỆN THOẠI XOAY NGANG */
+        @media (max-height: 500px) {
+            body {
+                gap: 6px;
+                padding: 5px;
+            }
+
+            #book-area {
+                width: min(90vw, calc((100dvh - 50px) * 16 / 9));
+                max-height: calc(100dvh - 50px);
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- CLICK HERE -->
+    <div id="intro-screen">
+        <span>CLICK HERE</span>
+    </div>
+
+    <!-- NHẠC NỀN -->
+    <audio id="background-music" loop>
+        <source src="1205.MP3" type="audio/mp3">
+    </audio>
+
+    <!-- SÁCH -->
+    <main id="book-area">
+        <div id="book">
+
+            <div class="page">
+                <div class="page-content">
+                    <img src="apdt (1)-01.jpg" alt="Trang 1" draggable="false">
+                </div>
+            </div>
+
+            <div class="page">
+                <div class="page-content">
+                    <img src="apdt (1)-02.jpg" alt="Trang 2" draggable="false">
+                </div>
+            </div>
+
+            <div class="page">
+                <div class="page-content">
+                    <img src="apdt (1)-03.jpg" alt="Trang 3" draggable="false">
+                </div>
+            </div>
+
+            <div class="page">
+                <div class="page-content page-4">
+                    <img src="apdt (1)-04.jpg" alt="Trang 4" draggable="false">
+                    <video
+                        class="video-ninh-binh"
+                        src="ninhbinh.mp4"
+                        autoplay
+                        muted
+                        loop
+                        playsinline>
+                    </video>
+                </div>
+            </div>
+
+            <div class="page">
+                <div class="page-content">
+                    <img src="apdt (1)-05.jpg" alt="Trang 5" draggable="false">
+                </div>
+            </div>
+
+            <div class="page">
+                <div class="page-content">
+                    <img src="apdt (1)-06.jpg" alt="Trang 6" draggable="false">
+                </div>
+            </div>
+
+            <div class="page">
+                <div class="page-content">
+                    <img src="apdt (1)-07.jpg" alt="Trang 7" draggable="false">
+                </div>
+            </div>
+
+            <div class="page">
+                <div class="page-content page-8">
+                    <video
+                        class="video-ong-lao"
+                        src="hoian.mp4"
+                        autoplay
+                        muted
+                        loop
+                        playsinline>
+                    </video>
+                    <img src="apdt (1)-08.jpg" alt="Trang 8" draggable="false">
+                </div>
+            </div>
+
+            <div class="page">
+                <div class="page-content">
+                    <img src="apdt (1)-09.jpg" alt="Trang 9" draggable="false">
+                </div>
+            </div>
+
+            <div class="page">
+                <div class="page-content page-10">
+                    <img src="apdt (1)-10.jpg" alt="Trang 10" draggable="false">
+                    <video
+                        class="video-can-tho"
+                        src="cantho.mp4"
+                        autoplay
+                        muted
+                        loop
+                        playsinline>
+                    </video>
+                    <img
+                        class="anh-overlay"
+                        src="nd.png"
+                        alt="Ảnh nd"
+                        draggable="false">
+                </div>
+            </div>
+
+            <div class="page">
+                <div class="page-content">
+                    <img src="apdt (1)-11.jpg" alt="Trang 11" draggable="false">
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- NÚT ĐIỀU KHIỂN -->
+    <nav id="controls" aria-label="Điều khiển lật trang">
+
+        <button id="prev" type="button"></button>
+
+        <span id="page-number"></span>
+
+        <button id="next" type="button"></button>
+
+    </nav>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+
+            // =====================================
+            // 1. CÁC PHẦN TỬ
+            // =====================================
+
+            const bookElement = document.getElementById("book");
+            const bookArea = document.getElementById("book-area");
+
+            const pageElements = document.querySelectorAll(".page");
+
+            const pageNumber = document.getElementById("page-number");
+
+            const previousButton = document.getElementById("prev");
+            const nextButton = document.getElementById("next");
+
+            const totalPages = pageElements.length;
+
+            // CLICK HERE VÀ ĐIỀU KHIỂN NHẠC
+            const introScreen = document.getElementById("intro-screen");
+            const backgroundMusic = document.getElementById("background-music");
+
+            introScreen.addEventListener("click", function () {
+
+                if (backgroundMusic.paused) {
+
+                    backgroundMusic.play().catch(function (error) {
+                        console.warn("Không thể phát nhạc:", error);
+                    });
+
+                } else {
+
+                    backgroundMusic.pause();
+
+                }
+
+            });
+
+
+            // =====================================
+            // 2. KHỞI TẠO FLIPBOOK
+            // =====================================
+
+            const flipBook = new St.PageFlip(bookElement, {
+
+                width: 1920,
+                height: 1080,
+
+                size: "stretch",
+
+                // Giữ chế độ một trang
+                minWidth: 1920,
+                maxWidth: 1920,
+
+                minHeight: 180,
+                maxHeight: 1080,
+
+                usePortrait: true,
+                showCover: false,
+                startPage: 0,
+
+                drawShadow: true,
+                maxShadowOpacity: 0.5,
+                flippingTime: 1000,
+
+                autoSize: true,
+                mobileScrollSupport: false,
+                useMouseEvents: true,
+                swipeDistance: 30,
+                clickEventForward: true,
+                disableFlipByClick: false
+
+            });
+
+            flipBook.loadFromHTML(pageElements);
+
+
+            // =====================================
+            // 3. TRẠNG THÁI
+            // =====================================
+
+            let isFlipping = false;
+            let audioContext = null;
+
+
+            // =====================================
+            // 4. ÂM THANH LẬT TRANG
+            // =====================================
+
+            function playPageSound() {
+
+                try {
+
+                    const AudioContextClass =
+                        window.AudioContext || window.webkitAudioContext;
+
+                    if (!AudioContextClass) return;
+
+                    if (!audioContext) {
+                        audioContext = new AudioContextClass();
+                    }
+
+                    if (audioContext.state === "suspended") {
+                        audioContext.resume();
+                    }
+
+                    const duration = 0.16;
+
+                    const sampleCount = Math.floor(
+                        audioContext.sampleRate * duration
+                    );
+
+                    const buffer = audioContext.createBuffer(
+                        1,
+                        sampleCount,
+                        audioContext.sampleRate
+                    );
+
+                    const data = buffer.getChannelData(0);
+
+                    for (let i = 0; i < sampleCount; i++) {
+                        data[i] =
+                            (Math.random() * 2 - 1) *
+                            (1 - i / sampleCount);
+                    }
+
+                    const source = audioContext.createBufferSource();
+                    const filter = audioContext.createBiquadFilter();
+                    const gain = audioContext.createGain();
+
+                    source.buffer = buffer;
+
+                    filter.type = "highpass";
+                    filter.frequency.value = 900;
+
+                    gain.gain.setValueAtTime(
+                        0.0001,
+                        audioContext.currentTime
+                    );
+
+                    gain.gain.exponentialRampToValueAtTime(
+                        0.05,
+                        audioContext.currentTime + 0.02
+                    );
+
+                    gain.gain.exponentialRampToValueAtTime(
+                        0.0001,
+                        audioContext.currentTime + duration
+                    );
+
+                    source.connect(filter);
+                    filter.connect(gain);
+                    gain.connect(audioContext.destination);
+
+                    source.start();
+
+                    source.stop(
+                        audioContext.currentTime + duration
+                    );
+
+                } catch (error) {
+                    console.warn("Không thể phát âm thanh:", error);
+                }
+            }
+
+
+            // =====================================
+            // 5. CẬP NHẬT SỐ TRANG
+            // =====================================
+
+            function updatePage() {
+
+                const current = flipBook.getCurrentPageIndex();
+
+                pageNumber.textContent =
+                    `Trang ${current + 1} / ${totalPages}`;
+
+                previousButton.disabled = current <= 0;
+
+                nextButton.disabled = current >= totalPages - 1;
+            }
+
+
+            // =====================================
+            // 6. ĐIỀU KHIỂN LẬT TRANG
+            // =====================================
+
+            function goNext() {
+
+                if (isFlipping) return;
+
+                const current = flipBook.getCurrentPageIndex();
+
+                if (current >= totalPages - 1) return;
+
+                isFlipping = true;
+
+                flipBook.flipNext();
+            }
+
+            function goPrevious() {
+
+                if (isFlipping) return;
+
+                const current = flipBook.getCurrentPageIndex();
+
+                if (current <= 0) return;
+
+                isFlipping = true;
+
+                flipBook.flipPrev();
+            }
+
+
+            // =====================================
+            // 7. SỰ KIỆN LẬT TRANG
+            // =====================================
+
+            flipBook.on("flip", function () {
+
+                updatePage();
+
+                playPageSound();
+
+            });
+
+            flipBook.on("changeState", function (event) {
+
+                if (event.data === "read") {
+
+                    isFlipping = false;
+
+                    updatePage();
+
+                }
+
+            });
+
+
+            // =====================================
+            // 8. NÚT TRANG TRƯỚC
+            // =====================================
+
+            previousButton.addEventListener("click", function (event) {
+
+                event.preventDefault();
+                event.stopPropagation();
+
+                goPrevious();
+
+            });
+
+
+            // =====================================
+            // 9. NÚT TRANG SAU
+            // =====================================
+
+            nextButton.addEventListener("click", function (event) {
+
+                event.preventDefault();
+                event.stopPropagation();
+
+                goNext();
+
+            });
+
+
+            // =====================================
+            // 10. ĐIỀU KHIỂN BÀN PHÍM
+            // =====================================
+
+            document.addEventListener("keydown", function (event) {
+
+                if (event.key === "ArrowRight") {
+                    event.preventDefault();
+                    goNext();
+                }
+
+                if (event.key === "ArrowLeft") {
+                    event.preventDefault();
+                    goPrevious();
+                }
+
+            });
+
+
+            // =====================================
+            // 11. RESPONSIVE - CẬP NHẬT KÍCH THƯỚC
+            // =====================================
+
+            let resizeTimer = null;
+
+            function updateBookSize() {
+
+                requestAnimationFrame(function () {
+
+                    requestAnimationFrame(function () {
+
+                        flipBook.update();
+
+                        updatePage();
+
+                    });
+
+                });
+
+            }
+
+            function handleResize() {
+
+                clearTimeout(resizeTimer);
+
+                resizeTimer = setTimeout(function () {
+
+                    updateBookSize();
+
+                }, 200);
+
+            }
+
+            window.addEventListener("resize", handleResize);
+
+            window.addEventListener("orientationchange", function () {
+
+                setTimeout(updateBookSize, 300);
+
+                setTimeout(updateBookSize, 700);
+
+            });
+
+            if ("ResizeObserver" in window) {
+
+                const resizeObserver = new ResizeObserver(function () {
+
+                    handleResize();
+
+                });
+
+                resizeObserver.observe(bookArea);
+
+            }
+
+            document.addEventListener("visibilitychange", function () {
+
+                if (!document.hidden) {
+                    handleResize();
+                }
+
+            });
+
+
+            // =====================================
+            // 12. KHỞI TẠO
+            // =====================================
+
+            updatePage();
+
+            console.log(
+                "Flipbook orientation:",
+                flipBook.getOrientation()
+            );
+
+            console.log(
+                "Tổng số trang:",
+                flipBook.getPageCount()
+            );
+
+        });
+    </script>
+
+</body>
+</html>
