@@ -788,5 +788,97 @@
         });
     </script>
 
+
+<style>
+  #water-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 99999;
+  }
+</style>
+
+<canvas id="water-canvas"></canvas>
+
+<script>
+(() => {
+  const canvas = document.getElementById("water-canvas");
+  const ctx = canvas.getContext("2d");
+
+  let w, h, dpr;
+  let ripples = [];
+  let mouse = { x: -1000, y: -1000 };
+  let lastMove = 0;
+
+  function resize() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    w = window.innerWidth;
+    h = window.innerHeight;
+
+    canvas.width = w * dpr;
+    canvas.height = h * dpr;
+    canvas.style.width = w + "px";
+    canvas.style.height = h + "px";
+
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  window.addEventListener("resize", resize);
+  resize();
+
+  window.addEventListener("pointermove", (e) => {
+    const now = performance.now();
+
+    mouse.x = e.clientX;
+    mouse.y = e.clientY;
+
+    if (now - lastMove > 45) {
+      ripples.push({
+        x: mouse.x,
+        y: mouse.y,
+        time: now,
+        strength: 1
+      });
+
+      lastMove = now;
+    }
+  });
+
+  function draw(now) {
+    ctx.clearRect(0, 0, w, h);
+
+    ripples = ripples.filter(r => now - r.time < 700);
+
+    ripples.forEach(r => {
+      const age = (now - r.time) / 700;
+      const radius = 12 + age * 95;
+      const alpha = (1 - age) * 0.22;
+
+      // Vệt gợn sáng mềm, không có vòng tròn viền
+      const gradient = ctx.createRadialGradient(
+        r.x, r.y, 0,
+        r.x, r.y, radius
+      );
+
+      gradient.addColorStop(0, `rgba(255,255,255,${alpha * 0.12})`);
+      gradient.addColorStop(0.35, `rgba(255,255,255,${alpha})`);
+      gradient.addColorStop(1, "rgba(255,255,255,0)");
+
+      ctx.fillStyle = gradient;
+      ctx.beginPath();
+      ctx.arc(r.x, r.y, radius, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    requestAnimationFrame(draw);
+  }
+
+  requestAnimationFrame(draw);
+})();
+</script>
+
+
 </body>
 </html>
